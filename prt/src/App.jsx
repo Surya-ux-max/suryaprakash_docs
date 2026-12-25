@@ -1,27 +1,22 @@
 import { useRef, useState } from "react";
 import { motion, AnimatePresence } from "motion/react";
-import { 
-  Bot, 
-  CheckCircle2,
-  Copy
-} from "lucide-react";
 import pic from "./images/pic.webp";
 import { StoryScrollContext } from "./scroll/StoryScrollContext";
 import BioSection from "./bio/BioSection";
 import EducationSection from "./education/EducationSection";
 import SkillsSection from "./skills/SkillsSection";
-import bill4food from "./projects/Bill4Food.webp";
-import bill4food1 from "./projects/Bill4Food1.webp";
-import survexVideo from "./projects/video.mp4";
-import RotatingText from "./RotatingText";
-import { HelloIntro } from "./HelloIntro";
-import ProfilesSection from "./ProfilesSection";
-import ResumeDrawer from "./ResumeDrawer";
 import InternSection from "./intern/InternSection";
 import GDGSection from "./gdg/GDGSection";
 import AchievementsSection from "./AchievementsSection";
 import CertificatesSection from "./CertificatesSection";
+import ProfilesSection from "./ProfilesSection";
+import ProjectsVideoSection from "./projects/ProjectsVideoSection";
+import FlagshipBill4FoodSection from "./projects/FlagshipBill4FoodSection";
 import Hobbies from "./Hobbies";
+import ConnectSection from "./connect/ConnectSection";
+import RotatingText from "./RotatingText";
+import { HelloIntro } from "./HelloIntro";
+import ResumeDrawer from "./ResumeDrawer";
 import { SketchLayer } from "./SketchLayer";
 import { SKETCHES_BACK, SKETCHES_FRONT } from "./sketchData";
 
@@ -39,7 +34,7 @@ function App() {
     try {
       const lastIntroTime = localStorage.getItem("lastIntroTime");
       const now = Date.now();
-      const cooldown = 1 * 60 * 1000; // 1 minute cooldown
+      const cooldown = 1 * 60 * 1000;
       const shouldShow = !lastIntroTime || now - parseInt(lastIntroTime, 10) > cooldown;
       if (shouldShow) {
         localStorage.setItem("lastIntroTime", now.toString());
@@ -49,432 +44,89 @@ function App() {
       return false;
     }
   });
-  const [copiedToast, setCopiedToast] = useState(false);
-
-  const handleCopyEmail = (email) => {
-    if (email && email.includes("@")) {
-      if (navigator.clipboard && typeof navigator.clipboard.writeText === "function") {
-        navigator.clipboard.writeText(email)
-          .then(() => {
-            setCopiedToast(true);
-            setTimeout(() => setCopiedToast(false), 2200);
-          })
-          .catch(() => {});
-      }
-    }
-  };
 
   return (
     <>
       {showIntro && <HelloIntro />}
       <ResumeDrawer />
       <StoryScrollContext.Provider value={mainRef}>
-      <main
-        ref={mainRef}
-        className="relative h-screen w-full overflow-y-auto overflow-x-hidden snap-y snap-mandatory bg-yellow-400 select-none scroll-smooth text-black"
-      >
-        {/* Hero Section */}
-      <section className="h-screen w-full snap-start relative flex items-center overflow-hidden">
-        {/* Background & foreground sketch line art overlay */}
-        <SketchLayer paths={SKETCHES_BACK} strokeColor="black" opacityMultiplier={0.7} />
-        <SketchLayer paths={SKETCHES_FRONT} strokeColor="black" opacityMultiplier={0.7} className="z-[15]" />
+        <main
+          ref={mainRef}
+          className="relative h-screen w-full overflow-y-auto overflow-x-hidden snap-y snap-mandatory bg-yellow-400 select-none scroll-smooth text-black"
+        >
+          {/* Chapter 00 — Hero */}
+          <section className="h-screen w-full snap-start relative flex items-center overflow-hidden">
+            <SketchLayer paths={SKETCHES_BACK} strokeColor="black" opacityMultiplier={0.7} />
+            <SketchLayer paths={SKETCHES_FRONT} strokeColor="black" opacityMultiplier={0.7} className="z-[15]" />
 
-        {/* Text Container - Left Aligned with fixed width constraint */}
-        <div className="flex items-end whitespace-nowrap px-[4vw] z-10 w-full max-w-[65vw]">
-          <div className="relative flex items-end">
-            {/* Dynamic Big Initial */}
-            <div className="relative">
-              <AnimatePresence mode="wait">
-                <motion.h1
-                  key={currentIndex}
-                  initial={{ y: "20%", opacity: 0 }}
-                  animate={{ y: 0, opacity: 1 }}
-                  exit={{ y: "-20%", opacity: 0 }}
-                  transition={{ type: "spring", damping: 25, stiffness: 300 }}
-                  className="text-[min(80vh,40vw)] font-black leading-[0.8] tracking-[-0.08em]"
-                >
-                  {ROLES[currentIndex][0]}
-                </motion.h1>
-              </AnimatePresence>
-            </div>
-
-            {/* Rotating Rest of the Text */}
-            <div className="flex flex-col ml-[3vw] mb-[6vh] flex-grow min-w-0">
-              <RotatingText
-                texts={ROLES.map((role) => role.slice(1))}
-                onNext={setCurrentIndex}
-                mainClassName="text-[min(10vh,6vw)] font-bold overflow-visible whitespace-nowrap"
-                staggerFrom="last"
-                initial={{ y: "100%", opacity: 0 }}
-                animate={{ y: 0, opacity: 1 }}
-                exit={{ y: "-120%", opacity: 0 }}
-                staggerDuration={0.025}
-                splitLevelClassName="overflow-visible pb-0.5 sm:pb-1 md:pb-1"
-                transition={{ type: "spring", damping: 30, stiffness: 400 }}
-                rotationInterval={2500}
-                splitBy="characters"
-                auto
-                loop
-              />
-              <div className="flex gap-4 mt-6">
-                <span className="px-3 py-1.5 bg-black text-yellow-400 rounded text-[min(2.2vh,1.8vw)] font-mono tracking-widest">
-                  PORTFOLIO
-                </span>
-                <span className="px-3 py-1.5 bg-black text-yellow-400 rounded text-[min(2.2vh,1.8vw)] font-mono tracking-widest">
-                  2026
-                </span>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        {/* Portrait - Fixed to right edge, independent of text width */}
-        <div className="absolute right-0 bottom-0 h-full flex items-end pointer-events-none pb-[4vh]">
-          <img
-            src={pic}
-            alt="Suryaprakash"
-            className="h-[85vh] max-w-[45vw] object-contain object-right-bottom"
-          />
-        </div>
-      </section>
-      
-      <BioSection />
-
-      <EducationSection />
-
-      <SkillsSection />
-
-        {/* Intern Section */}
-        <InternSection />
-
-        {/* Google Developer Groups on Campus SECE */}
-        <GDGSection />
-
-        {/* Achievements Section */}
-        <AchievementsSection />
-
-        {/* Certificates Section */}
-        <CertificatesSection />
-
-        {/* Profiles Section */}
-        <ProfilesSection />
-
-        {/* Projects Section */}
-        <section className="h-screen w-full snap-start relative flex flex-col justify-center overflow-hidden bg-black">
-          
-          {/* Full-Section Video Background with high visibility */}
-          <div className="absolute inset-0 z-0 select-none pointer-events-none bg-black">
-            <video
-              src={survexVideo}
-              autoPlay
-              loop
-              muted
-              playsInline
-              preload="none"
-              className="w-full h-full object-cover opacity-100"
-            />
-          </div>
-
-          {/* Section Header */}
-          <div className="absolute top-[8vh] left-[6vw] z-20 flex items-end leading-[0.8] text-white select-none pointer-events-none">
-            <h1 className="text-[min(20vh,12vw)] font-black tracking-[-0.08em] text-white">
-              P
-            </h1>
-            <span className="text-[min(6vh,4vw)] font-bold ml-[1vw] mb-[1.5vh] text-white">
-              rojects
-            </span>
-          </div>
-
-          {/* Floating AI HUD Icon Overlay (Hiding Gemini Logo in bottom-right) */}
-          <div className="absolute bottom-[10%] right-[8.5%] z-30 flex items-center justify-center w-14 h-14 bg-black/85 border-2 border-white/20 rounded-full shadow-[0_8px_32px_rgba(0,0,0,0.5)] text-white select-none pointer-events-none transition-all duration-300">
-            <Bot className="w-6 h-6 text-white animate-pulse" />
-          </div>
-        </section>
-
-        {/* Flagship Impact Section — Bill4Food */}
-        <section className="h-screen w-full snap-start relative flex items-center overflow-hidden bg-yellow-400 px-[6vw] text-black">
-
-          {/* Background watermark */}
-          <div className="absolute right-[-4vw] bottom-0 pointer-events-none opacity-[0.05] leading-none select-none">
-            <span className="text-[min(90vh,55vw)] font-black tracking-[-0.1em] text-black">₹</span>
-          </div>
-
-          {/* Left Content */}
-          <div className="flex flex-col gap-[4vh] max-w-[48vw] z-10">
-
-            {/* Section Label */}
-            <div className="flex items-center gap-4">
-              <div className="h-[2px] w-10 bg-black" />
-              <span className="text-black/60 font-mono text-[min(1.8vh,1.1vw)] uppercase tracking-[0.25em]">Flagship Project</span>
-            </div>
-
-            {/* Title */}
-            <div className="flex items-end leading-[0.8]">
-              <h1 className="text-[min(30vh,14vw)] font-black tracking-[-0.08em] text-black">B</h1>
-              <span className="text-[min(8vh,4.5vw)] font-bold ml-[1vw] mb-[2vh] text-black">ill4Food</span>
-            </div>
-
-            {/* Revenue Stamp Badge */}
-            <motion.div
-              initial={{ scale: 2.2, rotate: 12, opacity: 0 }}
-              whileInView={{ scale: 1, rotate: 0, opacity: 1 }}
-              viewport={{ once: true, margin: "-80px" }}
-              transition={{ type: "spring", damping: 12, stiffness: 300 }}
-              className="relative inline-flex self-start"
-            >
-              <div className="relative px-5 py-2.5 border-4 border-black">
-                <span className="text-[min(3vh,1.8vw)] font-black uppercase tracking-[0.2em] text-black leading-none">
-                  Revenue Generating
-                </span>
-                <div className="absolute -top-1.5 -left-1.5 w-4 h-4 border-t-[3px] border-l-[3px] border-black/50" />
-                <div className="absolute -top-1.5 -right-1.5 w-4 h-4 border-t-[3px] border-r-[3px] border-black/50" />
-                <div className="absolute -bottom-1.5 -left-1.5 w-4 h-4 border-b-[3px] border-l-[3px] border-black/50" />
-                <div className="absolute -bottom-1.5 -right-1.5 w-4 h-4 border-b-[3px] border-r-[3px] border-black/50" />
-              </div>
-            </motion.div>
-
-            {/* Description */}
-            <motion.p
-              initial={{ opacity: 0, y: 20 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, margin: "-80px" }}
-              transition={{ delay: 0.2 }}
-              className="text-[min(2.4vh,1.5vw)] text-black/85 font-semibold leading-relaxed max-w-lg"
-            >
-              A live payment & billing platform built for Sri Eshwar College students.
-              Real-time cafeteria transactions — no queues, no cash, no delays.
-            </motion.p>
-
-            {/* Key Metrics */}
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, margin: "-80px" }}
-              transition={{ delay: 0.3 }}
-              className="grid grid-cols-3 gap-4"
-            >
-              {[
-                { value: "Live & Deployed", label: "Status" },
-                { value: "Real‑time", label: "Billing" },
-                { value: "Digital", label: "Payments" },
-              ].map((stat, i) => (
-                <div key={i} className="border border-black/20 rounded-xl p-4 flex flex-col gap-1 bg-black/5">
-                  <span className="text-[min(2.8vh,1.7vw)] font-black text-black leading-none">{stat.value}</span>
-                  <span className="text-[min(1.6vh,0.9vw)] font-mono text-black/60 uppercase tracking-widest">{stat.label}</span>
+            <div className="flex items-end whitespace-nowrap px-[4vw] z-10 w-full max-w-[65vw]">
+              <div className="relative flex items-end">
+                <div className="relative">
+                  <AnimatePresence mode="wait">
+                    <motion.h1
+                      key={currentIndex}
+                      initial={{ y: "20%", opacity: 0 }}
+                      animate={{ y: 0, opacity: 1 }}
+                      exit={{ y: "-20%", opacity: 0 }}
+                      transition={{ type: "spring", damping: 25, stiffness: 300 }}
+                      className="text-[min(80vh,40vw)] font-black leading-[0.8] tracking-[-0.08em]"
+                    >
+                      {ROLES[currentIndex][0]}
+                    </motion.h1>
+                  </AnimatePresence>
                 </div>
-              ))}
-            </motion.div>
 
-            {/* Tags */}
-            <motion.div
-              initial={{ opacity: 0 }}
-              whileInView={{ opacity: 1 }}
-              viewport={{ once: true, margin: "-80px" }}
-              transition={{ delay: 0.4 }}
-              className="flex gap-2 flex-wrap"
-            >
-              {["React", "Payment Integration", "Real-time Billing", "Sri Eshwar"].map(tag => (
-                <span key={tag} className="px-3 py-1 bg-black/5 border border-black/25 text-black text-[min(1.4vh,0.85vw)] font-black rounded-full uppercase tracking-wide">
-                  {tag}
-                </span>
-              ))}
-            </motion.div>
-          </div>
-
-          {/* Right — Dual Screenshots */}
-          <div className="absolute right-[4vw] top-1/2 -translate-y-1/2 w-[44vw] h-[80vh] z-10 pointer-events-none">
-            {/* Back screenshot */}
-            <motion.div
-              initial={{ opacity: 0, x: 60, rotate: 6 }}
-              whileInView={{ opacity: 1, x: 0, rotate: 5 }}
-              viewport={{ once: true, margin: "-80px" }}
-              transition={{ type: "spring", damping: 20, stiffness: 200, delay: 0.15 }}
-              className="absolute inset-0 rounded-2xl overflow-hidden shadow-2xl border border-black/10"
-              style={{ transformOrigin: "center center" }}
-            >
-              <img src={bill4food1} alt="Bill4Food App" className="w-full h-full object-cover" />
-              <div className="absolute inset-0 bg-black/5" />
-            </motion.div>
-
-            {/* Front screenshot */}
-            <motion.div
-              initial={{ opacity: 0, x: -40, rotate: -3 }}
-              whileInView={{ opacity: 1, x: 0, rotate: -3 }}
-              viewport={{ once: true, margin: "-80px" }}
-              transition={{ type: "spring", damping: 20, stiffness: 200, delay: 0.3 }}
-              className="absolute inset-4 rounded-2xl overflow-hidden shadow-[0_30px_80px_rgba(0,0,0,0.1)] border-2 border-black/25"
-              style={{ transformOrigin: "center center" }}
-            >
-              <img src={bill4food} alt="Bill4Food Dashboard" className="w-full h-full object-cover" />
-              {/* Glow edge */}
-              <div className="absolute inset-0 rounded-2xl ring-1 ring-black/10" />
-            </motion.div>
-          </div>
-
-          {/* Bottom Ticker */}
-          <div className="absolute bottom-0 left-0 w-full overflow-hidden border-t border-black/20 py-3 z-20">
-            <div
-              className="flex gap-12 whitespace-nowrap text-black/45 font-mono text-[min(1.6vh,1vw)] uppercase tracking-widest"
-              style={{ animation: "marquee 18s linear infinite" }}
-            >
-              {Array(4).fill(["Live & Deployed", "Revenue Generating", "Sri Eshwar College", "Digital Cafeteria", "Real-time Billing", "Zero Cash", "Instant Receipts"]).flat().map((item, i) => (
-                <span key={i}>{item} &nbsp;·</span>
-              ))}
-            </div>
-          </div>
-        </section>
-        {/* Hobbies Section */}
-        <Hobbies />
-
-        {/* CTA / Connect Section */}
-        <section className="h-screen w-full snap-start relative flex flex-col overflow-hidden bg-black text-yellow-400">
-          {/* Sketch overlay line art */}
-          <SketchLayer paths={SKETCHES_BACK} strokeColor="#facc15" opacityMultiplier={0.4} />
-          <SketchLayer paths={SKETCHES_FRONT} strokeColor="#facc15" opacityMultiplier={0.4} className="z-[15]" />
-
-          {/* Background CONNECT watermark */}
-          <div className="absolute inset-0 flex items-center justify-end pointer-events-none overflow-hidden z-0">
-            <span className="text-[min(55vh,35vw)] font-black tracking-[-0.1em] text-yellow-400/[0.03] select-none leading-none pr-[2vw]">
-              CONNECT
-            </span>
-          </div>
-
-          {/* Main content — grows to fill, split layout */}
-          <div className="flex-1 flex items-center px-[6vw] gap-[6vw] z-10 min-h-0">
-
-            {/* Left — Title + Tagline + Opportunity badge */}
-            <div className="flex flex-col gap-[4vh] flex-shrink-0 max-w-[46vw]">
-
-              {/* Section label */}
-              <div className="flex items-center gap-3">
-                <div className="h-[2px] w-10 bg-yellow-400" />
-                <span className="font-mono text-[min(1.6vh,1vw)] uppercase tracking-[0.25em] text-yellow-400/60">Get In Touch</span>
-              </div>
-
-              {/* Big letter title */}
-              <div className="flex items-end leading-[0.8]">
-                <h1 className="text-[min(24vh,12vw)] font-black tracking-[-0.08em] text-yellow-400">C</h1>
-                <span className="text-[min(7.5vh,4.2vw)] font-bold ml-[1vw] mb-[2vh] text-yellow-400">onnect</span>
-              </div>
-
-              {/* Heavy tagline */}
-              <motion.h2
-                initial={{ opacity: 0, y: 20 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true }}
-                transition={{ type: "spring", stiffness: 280, damping: 25 }}
-                className="text-[min(5vh,3vw)] font-black leading-tight tracking-tighter uppercase max-w-lg text-yellow-400"
-              >
-                Let's build<br />
-                <span className="text-yellow-400/40">something remarkable.</span>
-              </motion.h2>
-
-              {/* Open to work status pill */}
-              <motion.div
-                initial={{ opacity: 0, scale: 0.9 }}
-                whileInView={{ opacity: 1, scale: 1 }}
-                viewport={{ once: true }}
-                transition={{ delay: 0.15, type: "spring", stiffness: 300, damping: 22 }}
-                className="inline-flex items-center gap-3 px-5 py-2.5 bg-yellow-400 rounded-full self-start text-black font-black text-xs uppercase tracking-widest shadow-[4px_4px_0px_rgba(250,204,21,0.2)] select-none"
-              >
-                <span className="relative flex h-2.5 w-2.5">
-                  <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-green-500 opacity-75" />
-                  <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-green-600" />
-                </span>
-                <span>Open to Opportunities</span>
-              </motion.div>
-            </div>
-
-            {/* Right — Sliding fill interactive rows */}
-            <div className="flex-1 flex flex-col gap-2">
-              {[
-                { label: "Email", value: "suryapr.exe14@gmail.com", href: "mailto:suryapr.exe14@gmail.com", target: "" },
-                { label: "GitHub", value: "github.com/Surya-ux-max", href: "https://github.com/Surya-ux-max", target: "_blank" },
-                { label: "LinkedIn", value: "linkedin.com/in/suryaprakash-s", href: "https://www.linkedin.com/in/suryaprakash-s-20269631a/", target: "_blank" },
-              ].map((link, idx) => (
-                <motion.a
-                  key={idx}
-                  href={link.href}
-                  target={link.target || undefined}
-                  rel={link.target === "_blank" ? "noopener noreferrer" : undefined}
-                  onClick={() => {
-                    if (link.label === "Email") {
-                      handleCopyEmail(link.value);
-                    }
-                  }}
-                  initial={{ opacity: 0, y: 30 }}
-                  whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: true }}
-                  transition={{ delay: 0.1 + idx * 0.1, type: "spring", stiffness: 280, damping: 24 }}
-                  className="group relative flex items-center justify-between py-6 border-b-4 border-yellow-400/20 hover:border-yellow-400 overflow-hidden cursor-pointer select-none text-yellow-400 transition-colors"
-                >
-                  {/* Sliding hover background */}
-                  <div className="absolute inset-0 bg-yellow-400 translate-y-[101%] group-hover:translate-y-0 transition-transform duration-300 ease-out z-0" />
-                  
-                  {/* Content */}
-                  <div className="relative z-10 flex items-baseline gap-6">
-                    <span className="font-mono text-xs text-yellow-400/50 group-hover:text-black/60 transition-colors uppercase">
-                      0{idx + 1} // {link.label}
+                <div className="flex flex-col ml-[3vw] mb-[6vh] flex-grow min-w-0">
+                  <RotatingText
+                    texts={ROLES.map((role) => role.slice(1))}
+                    onNext={setCurrentIndex}
+                    mainClassName="text-[min(10vh,6vw)] font-bold overflow-visible whitespace-nowrap"
+                    staggerFrom="last"
+                    initial={{ y: "100%", opacity: 0 }}
+                    animate={{ y: 0, opacity: 1 }}
+                    exit={{ y: "-120%", opacity: 0 }}
+                    staggerDuration={0.025}
+                    splitLevelClassName="overflow-visible pb-0.5 sm:pb-1 md:pb-1"
+                    transition={{ type: "spring", damping: 30, stiffness: 400 }}
+                    rotationInterval={2500}
+                    splitBy="characters"
+                    auto
+                    loop
+                  />
+                  <div className="flex gap-4 mt-6">
+                    <span className="px-3 py-1.5 bg-black text-yellow-400 rounded text-[min(2.2vh,1.8vw)] font-mono tracking-widest">
+                      PORTFOLIO
                     </span>
-                    <span className="text-xl sm:text-2xl lg:text-3xl font-black uppercase tracking-tight text-yellow-400 group-hover:text-black transition-colors flex items-center gap-3">
-                      {link.value}
-                      {link.label === "Email" && (
-                        <Copy size={20} className="opacity-60 group-hover:opacity-100 transition-opacity" />
-                      )}
+                    <span className="px-3 py-1.5 bg-black text-yellow-400 rounded text-[min(2.2vh,1.8vw)] font-mono tracking-widest">
+                      2026
                     </span>
                   </div>
-
-                  {/* Dynamic Arrow */}
-                  <div className="relative z-10 w-12 h-12 rounded-full border-2 border-yellow-400/40 group-hover:border-black flex items-center justify-center group-hover:rotate-45 transition-all duration-300">
-                    <svg className="w-5 h-5 text-yellow-400 group-hover:text-black transition-colors" fill="none" stroke="currentColor" strokeWidth={2.5} viewBox="0 0 24 24">
-                      <path strokeLinecap="round" strokeLinejoin="round" d="M4.5 19.5l15-15m0 0H8.25m11.25 0v11.25"/>
-                    </svg>
-                  </div>
-                </motion.a>
-              ))}
-            </div>
-          </div>
-
-          {/* Copy Toast Alert */}
-          <AnimatePresence>
-            {copiedToast && (
-              <motion.div
-                initial={{ opacity: 0, y: 20, scale: 0.95 }}
-                animate={{ opacity: 1, y: 0, scale: 1 }}
-                exit={{ opacity: 0, y: -20, scale: 0.95 }}
-                className="fixed bottom-10 left-1/2 -translate-x-1/2 z-[120] bg-yellow-400 text-black px-6 py-3 rounded-full font-mono text-xs uppercase tracking-widest border-2 border-black shadow-[0_10px_30px_rgba(0,0,0,0.8)] flex items-center gap-2 pointer-events-none"
-              >
-                <CheckCircle2 size={16} className="text-black" /> Email Copied to Clipboard!
-              </motion.div>
-            )}
-          </AnimatePresence>
-
-          {/* Bottom — Marquee + Footer */}
-          <div className="flex-shrink-0 z-10">
-            {/* Marquee */}
-            <div className="w-full overflow-hidden border-t-2 border-yellow-400/10 py-3">
-              <div
-                className="flex gap-12 whitespace-nowrap font-mono text-[min(1.5vh,0.9vw)] uppercase tracking-[0.2em] text-yellow-400/30"
-                style={{ animation: "marquee 22s linear infinite" }}
-              >
-                {Array(6).fill(["AI Engineer", "RAG Specialist", "Web Developer", "Full-Stack", "LLM Ops", "Open to Work", "Coimbatore", "Sri Eshwar"]).flat().map((item, i) => (
-                  <span key={i}>{item}&nbsp;&nbsp;·</span>
-                ))}
+                </div>
               </div>
             </div>
 
-            {/* Footer strip */}
-            <div className="w-full border-t border-yellow-400/15 px-[6vw] py-4 flex items-center justify-between bg-yellow-400/5 text-yellow-400">
-              <span className="font-black text-[min(1.8vh,1.1vw)] uppercase tracking-widest text-yellow-400">Suryaprakash S</span>
-              <span className="font-mono text-[min(1.4vh,0.85vw)] text-yellow-400/50 uppercase tracking-widest">© 2026 · Built with React &amp; Motion</span>
-              <div className="flex items-center gap-2">
-                <span className="font-mono text-[min(1.4vh,0.85vw)] text-yellow-400/50 uppercase tracking-widest">Designed &amp; Developed by</span>
-                <span className="font-black text-[min(1.6vh,1vw)] uppercase tracking-widest text-yellow-400">Surya</span>
-              </div>
+            <div className="absolute right-0 bottom-0 h-full flex items-end pointer-events-none pb-[4vh]">
+              <img
+                src={pic}
+                alt="Suryaprakash"
+                className="h-[85vh] max-w-[45vw] object-contain object-right-bottom"
+              />
             </div>
-          </div>
-        </section>
-      </main>
+          </section>
+
+          <BioSection />
+          <EducationSection />
+          <SkillsSection />
+          <InternSection />
+          <GDGSection />
+          <AchievementsSection />
+          <CertificatesSection />
+          <ProfilesSection />
+          <ProjectsVideoSection />
+          <FlagshipBill4FoodSection />
+          <Hobbies />
+          <ConnectSection />
+        </main>
       </StoryScrollContext.Provider>
     </>
   );

@@ -1,5 +1,6 @@
 import { useState } from "react";
-import { motion, AnimatePresence } from "motion/react";
+import { motion, AnimatePresence, useTransform } from "motion/react";
+import StoryChapter from "./scroll/StoryChapter";
 import ImagePeel from "./ImagePeel";
 
 import achieveNgp from "./achieve/ngp.webp";
@@ -96,21 +97,111 @@ const ACHIEVEMENT_DATA = [
   },
 ];
 
-export default function AchievementsSection() {
+function AchievementsInner({ progress }) {
   const [achievementIndex, setAchievementIndex] = useState(0);
   const current = ACHIEVEMENT_DATA[achievementIndex];
 
+  if (progress) {
+    return (
+      <AchievementsParallaxView
+        progress={progress}
+        achievementIndex={achievementIndex}
+        setAchievementIndex={setAchievementIndex}
+        current={current}
+      />
+    );
+  }
+
   return (
-    <section className="h-screen w-full snap-start relative flex items-center overflow-hidden bg-yellow-400 px-[6vw]">
-      {/* Background Text Pattern */}
+    <AchievementsContent
+      achievementIndex={achievementIndex}
+      setAchievementIndex={setAchievementIndex}
+      current={current}
+    />
+  );
+}
+
+function AchievementsParallaxView({
+  progress,
+  achievementIndex,
+  setAchievementIndex,
+  current,
+}) {
+  // Bottom-left focal zoom: WIN sweeps deeper while peel stack swings in from right
+  const watermarkX = useTransform(progress, [0, 0.5, 1], ["-10%", "0%", "12%"]);
+  const watermarkY = useTransform(progress, [0, 0.5, 1], ["12%", "0%", "-10%"]);
+  const textX = useTransform(progress, [0, 0.48, 0.52, 1], [-32, 0, 0, 20]);
+  const peelScale = useTransform(progress, [0, 0.48, 0.52, 1], [0.82, 1, 1, 0.9]);
+  const peelX = useTransform(progress, [0, 0.48, 0.52, 1], [56, 0, 0, -24]);
+
+  return (
+    <>
+      <motion.div
+        aria-hidden="true"
+        style={{ x: watermarkX, y: watermarkY }}
+        className="absolute left-0 bottom-0 pointer-events-none opacity-5 select-none will-change-transform"
+      >
+        <h1 className="text-[min(80vh,40vw)] font-black leading-none tracking-[-0.1em]">
+          WIN
+        </h1>
+      </motion.div>
+
+      <motion.div
+        style={{ x: textX }}
+        className="flex flex-col gap-[3vh] max-w-[50vw] z-10 will-change-transform"
+      >
+        <AchievementsTextColumn
+          achievementIndex={achievementIndex}
+          setAchievementIndex={setAchievementIndex}
+          current={current}
+        />
+      </motion.div>
+
+      <div className="absolute right-[6vw] top-1/2 -translate-y-1/2 w-[min(58vh,34vw)] h-[min(72vh,42vw)] z-20">
+        <motion.div
+          style={{ scale: peelScale, x: peelX }}
+          className="relative w-full h-full will-change-transform"
+        >
+          <AchievementsPeelStack
+            achievementIndex={achievementIndex}
+            setAchievementIndex={setAchievementIndex}
+          />
+        </motion.div>
+      </div>
+    </>
+  );
+}
+
+function AchievementsContent({ achievementIndex, setAchievementIndex, current }) {
+  return (
+    <>
       <div className="absolute left-0 bottom-0 pointer-events-none opacity-5 select-none">
         <h1 className="text-[min(80vh,40vw)] font-black leading-none tracking-[-0.1em]">
           WIN
         </h1>
       </div>
 
-      {/* Text Content - Left */}
       <div className="flex flex-col gap-[3vh] max-w-[50vw] z-10">
+        <AchievementsTextColumn
+          achievementIndex={achievementIndex}
+          setAchievementIndex={setAchievementIndex}
+          current={current}
+        />
+      </div>
+
+      <div className="absolute right-[6vw] top-1/2 -translate-y-1/2 w-[min(58vh,34vw)] h-[min(72vh,42vw)] z-20">
+        <AchievementsPeelStack
+          achievementIndex={achievementIndex}
+          setAchievementIndex={setAchievementIndex}
+        />
+      </div>
+    </>
+  );
+}
+
+function AchievementsTextColumn({ achievementIndex, setAchievementIndex, current }) {
+  return (
+    <>
         {/* Header */}
         <div className="flex items-end leading-[0.8] select-none">
           <h1 className="text-[min(20vh,12vw)] font-black tracking-[-0.08em] text-black">
@@ -203,23 +294,38 @@ export default function AchievementsSection() {
             </button>
           ))}
         </div>
-      </div>
+    </>
+  );
+}
 
-      {/* Image Peel Effect - Right */}
-      <div className="absolute right-[6vw] top-1/2 -translate-y-1/2 w-[min(58vh,34vw)] h-[min(72vh,42vw)] z-20">
-        <ImagePeel 
-          images={ACHIEVEMENT_DATA} 
-          activeIndex={achievementIndex}
-          onPeel={setAchievementIndex}
-        />
-        {/* Interaction Hint */}
-        <div className="absolute bottom-[-5vh] left-1/2 -translate-x-1/2 flex items-center gap-2 text-black/60 select-none">
-          <svg className="w-4 h-4 animate-bounce" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M15 15l-2 5L9 9l11 4-5 2zm0 0l5 5M7.188 2.239l.777 2.897M5.136 7.965l-2.898-.777M13.95 4.05l-2.122 2.122m-5.657 5.656l-2.12 2.122" />
-          </svg>
-          <span className="text-xs font-bold uppercase tracking-widest">Click Card to Peel</span>
-        </div>
+function AchievementsPeelStack({ achievementIndex, setAchievementIndex }) {
+  return (
+    <>
+      <ImagePeel
+        images={ACHIEVEMENT_DATA}
+        activeIndex={achievementIndex}
+        onPeel={setAchievementIndex}
+      />
+      {/* Interaction Hint */}
+      <div className="absolute bottom-[-5vh] left-1/2 -translate-x-1/2 flex items-center gap-2 text-black/60 select-none">
+        <svg className="w-4 h-4 animate-bounce" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M15 15l-2 5L9 9l11 4-5 2zm0 0l5 5M7.188 2.239l.777 2.897M5.136 7.965l-2.898-.777M13.95 4.05l-2.122 2.122m-5.657 5.656l-2.12 2.122" />
+        </svg>
+        <span className="text-xs font-bold uppercase tracking-widest">Click Card to Peel</span>
       </div>
-    </section>
+    </>
+  );
+}
+
+export default function AchievementsSection() {
+  return (
+    <StoryChapter
+      id="achievements"
+      ariaLabel="Achievements"
+      variant="zoom-bottom-left"
+      className="flex items-center px-[6vw]"
+    >
+      {({ progress }) => <AchievementsInner progress={progress} />}
+    </StoryChapter>
   );
 }
