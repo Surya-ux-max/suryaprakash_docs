@@ -16,7 +16,7 @@ import {
   Building2
 } from "lucide-react";
 import pic from "./images/pic.webp";
-import pic3 from "./images/pic3.webp";
+import BioSection from "./bio/BioSection";
 import bill4food from "./projects/Bill4Food.webp";
 import bill4food1 from "./projects/Bill4Food1.webp";
 import survexVideo from "./projects/video.mp4";
@@ -273,41 +273,7 @@ function App() {
         </div>
       </section>
       
-      <section className="h-screen w-full snap-start flex items-center justify-between overflow-hidden bg-yellow-400 px-[6vw]">
-        {/* Bio Content - Left */}
-        <div className="flex flex-col gap-[4vh] max-w-[50vw] z-10">
-          {/* Bio Name/Title */}
-          <div className="flex items-end leading-[0.8]">
-            <h1 className="text-[min(40vh,20vw)] font-black tracking-[-0.08em]">
-              B
-            </h1>
-            <span className="text-[min(10vh,5vw)] font-bold ml-[1.5vw] mb-[2.5vh]">
-              io
-            </span>
-          </div>
-
-          <p className="text-[min(3.2vh,2.2vw)] leading-relaxed font-black text-pretty">
-            Hello Developers! I'm{" "}
-            <span className="underline decoration-4 underline-offset-4">
-              Suryaprakash
-            </span>
-            , an aspiring AI Engineer passionate about building
-            Retrieval-Augmented Generation (RAG) systems, AI agent pipelines,
-            and modern web solutions that solve real-world problems. I enjoy
-            combining artificial intelligence with intuitive design to create
-            impactful and scalable applications.
-          </p>
-        </div>
-
-        {/* Bio Image - Right */}
-        <div className="h-[80vh] flex items-end">
-          <img
-            src={pic3}
-            alt="Bio Image"
-            className="h-full object-contain rounded-none border-none shadow-none"
-          />
-        </div>
-      </section>
+      <BioSection />
 
         {/* Education Section — Redesigned Interactive Editorial UI */}
         <section className="h-screen w-full snap-start relative flex flex-col justify-center overflow-hidden bg-yellow-400 px-[6vw]">
