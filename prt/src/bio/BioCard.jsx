@@ -1,215 +1,190 @@
 import { motion } from "motion/react";
 
+const SWISS_EASE = [0.76, 0, 0.24, 1];
+const TEXT_EASE = [0.22, 1, 0.36, 1];
+
 /**
  * BioCard
- * Single Swiss International Typographic Style poster quadrant.
- * Balances iconic poster geometry (giant index numeral, monumental display words,
- * tight hairline grid) with high-legibility eyebrows, highlighted key phrases,
- * and sharp keyword badges so visitors never miss essential information.
+ * Pure Swiss minimalist poster quadrant with reliable scroll-triggered
+ * motion and synchronized Yellow ↔ Black wipe inversion on hover/tap.
+ * Never uses clip-path on the observed container, so tiles can never stay hidden.
  */
-export default function BioCard({ tile, index }) {
-  const {
-    id,
-    eyebrow,
-    headingLines,
-    bodyParts,
-    keywords,
-    displayLines,
-    layout,
-    microLabels,
-    footer,
-    theme,
-  } = tile;
-
-  const isSplitVertical = layout === "split-vertical";
-  const isSingleTopLabel = layout === "single-top-label";
-  const isSingleBottomLabel = layout === "single-bottom-label";
+export default function BioCard({
+  tile,
+  index,
+  isVisible,
+  isActive,
+  isDimmed,
+  onActivate,
+  onToggle,
+}) {
+  const { id, headingLines, bodyParts, displayLines, layout, enterFrom, theme } = tile;
+  const isSplit = layout === "split";
+  const baseDelay = index * 0.08;
 
   return (
     <motion.article
-      initial={{ opacity: 0, y: 14 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, amount: 0.2 }}
+      initial={false}
+      animate={
+        isVisible
+          ? { opacity: isDimmed ? 0.65 : 1, x: 0, y: 0 }
+          : { opacity: 0, x: enterFrom.x, y: enterFrom.y }
+      }
       transition={{
-        duration: 0.45,
-        delay: index * 0.06,
-        ease: [0.22, 1, 0.36, 1],
+        duration: isVisible ? 0.55 : 0.25,
+        delay: isVisible && !isDimmed && !isActive ? baseDelay : 0,
+        ease: TEXT_EASE,
       }}
-      className={`group relative w-full h-full flex flex-col justify-between overflow-hidden ${theme.bg} px-4 sm:px-[2.4vw] pt-2.5 sm:pt-[2.2vh] pb-2 sm:pb-[1.6vh] select-none`}
+      onMouseEnter={onActivate}
+      onClick={onToggle}
+      className={`relative w-full h-full flex flex-col justify-between overflow-hidden cursor-pointer ${theme.bg} px-5 sm:px-[2.8vw] py-4 sm:py-[2.8vh] select-none`}
     >
-      {/* Swiss hairline hover accent bar along top edge */}
-      <div
+      {/* ── Full-Surface Inverted Color Wipe Curtain (Hover / Tap) ───────── */}
+      <motion.div
         aria-hidden="true"
-        className={`absolute top-0 left-0 h-[3px] w-0 group-hover:w-full transition-all duration-500 ease-out ${theme.hoverBar}`}
+        initial={false}
+        animate={{ y: isActive ? "0%" : "101%" }}
+        transition={{ duration: 0.4, ease: SWISS_EASE }}
+        className={`absolute inset-0 z-0 pointer-events-none ${theme.wipeBg}`}
       />
 
-      {/* ── Top Zone: Eyebrow + Heading + Highlighted Body + Keywords | Numeral ── */}
-      <div className="relative flex items-start justify-between gap-2 sm:gap-4 z-10 min-h-0">
-        <div className="flex flex-col gap-1 sm:gap-[0.9vh] max-w-[74%] sm:max-w-[70%]">
-          {/* Identifying Section Eyebrow */}
-          <span
-            className={`font-mono font-bold uppercase tracking-[0.18em] text-[clamp(0.5rem,1.05vh,0.7rem)] leading-none ${theme.eyebrow}`}
-          >
-            {eyebrow}
-          </span>
+      {/* ── Top Zone: Heading + Description (Left) | Numeral (Right) ───── */}
+      <div className="relative flex items-start justify-between gap-3 z-10 min-h-0">
+        <div className="flex flex-col gap-1.5 sm:gap-[1.2vh] max-w-[70%]">
+          <div className="overflow-hidden">
+            <motion.h2
+              initial={false}
+              animate={isVisible ? { y: "0%", opacity: 1 } : { y: "100%", opacity: 0 }}
+              transition={{
+                duration: 0.48,
+                delay: isVisible ? baseDelay + 0.14 : 0,
+                ease: TEXT_EASE,
+              }}
+              className={`font-black tracking-[-0.03em] leading-[1.03] text-[clamp(0.95rem,2.6vh,1.65rem)] transition-colors duration-300 ${
+                isActive ? theme.headingActive : theme.heading
+              }`}
+            >
+              <span className="inline sm:block mr-1.5 sm:mr-0">{headingLines[0]}</span>
+              <span className="inline sm:block">{headingLines[1]}</span>
+            </motion.h2>
+          </div>
 
-          {/* Bold Subhead */}
-          <h2
-            className={`font-black tracking-[-0.03em] leading-[1.04] text-[clamp(0.9rem,2.35vh,1.5rem)] ${theme.heading}`}
-          >
-            <span className="inline sm:block mr-1.5 sm:mr-0">{headingLines[0]}</span>
-            <span className="inline sm:block">{headingLines[1]}</span>
-          </h2>
-
-          {/* Readable Description with Highlighted Key Phrases */}
-          <p
-            className={`font-semibold leading-[1.32] sm:leading-[1.4] text-[clamp(0.68rem,1.55vh,0.96rem)] max-w-[38ch] ${theme.body}`}
+          <motion.p
+            initial={false}
+            animate={isVisible ? { y: 0, opacity: 1 } : { y: 16, opacity: 0 }}
+            transition={{
+              duration: 0.46,
+              delay: isVisible ? baseDelay + 0.22 : 0,
+              ease: TEXT_EASE,
+            }}
+            className={`font-semibold leading-[1.36] sm:leading-[1.42] text-[clamp(0.72rem,1.7vh,1.02rem)] max-w-[30ch] transition-colors duration-300 ${
+              isActive ? theme.bodyActive : theme.body
+            }`}
           >
             {bodyParts.map((part, i) =>
               part.highlight ? (
-                <strong key={i} className={theme.highlight}>
+                <strong
+                  key={i}
+                  className={`transition-colors duration-300 ${
+                    isActive ? theme.highlightActive : theme.highlight
+                  }`}
+                >
                   {part.text}
                 </strong>
               ) : (
                 <span key={i}>{part.text}</span>
               )
             )}
-          </p>
-
-          {/* Crisp Identifying Keyword Tags */}
-          <div className="flex flex-wrap items-center gap-1 sm:gap-1.5 pt-0.5 sm:pt-[0.4vh]">
-            {keywords.map((keyword, i) => (
-              <span
-                key={keyword}
-                className={`px-1.5 sm:px-2 py-0.5 font-mono font-bold uppercase tracking-[0.1em] text-[clamp(0.46rem,0.95vh,0.64rem)] leading-none whitespace-nowrap ${
-                  i === 0 ? theme.tag : theme.tagOutline
-                }`}
-              >
-                {keyword}
-              </span>
-            ))}
-          </div>
+          </motion.p>
         </div>
 
-        {/* Giant Top-Right Numeral */}
-        <span
-          className={`flex-shrink-0 font-black leading-[0.8] tracking-[-0.06em] tabular-nums text-[clamp(2.5rem,min(12.2vh,7.6vw),6.5rem)] transition-transform duration-300 ease-out group-hover:-translate-y-0.5 ${theme.numeral}`}
+        {/* Giant Numeral — Masked Vertical Rise */}
+        <motion.div
+          initial={false}
+          animate={{ y: isActive ? 4 : 0 }}
+          transition={{ duration: 0.3, ease: TEXT_EASE }}
+          className="flex-shrink-0 overflow-hidden leading-[0.85]"
         >
-          {id}
-        </span>
+          <motion.span
+            initial={false}
+            animate={isVisible ? { y: "0%" } : { y: "110%" }}
+            transition={{
+              duration: 0.52,
+              delay: isVisible ? baseDelay + 0.1 : 0,
+              ease: TEXT_EASE,
+            }}
+            className={`block font-black leading-[0.8] tracking-[-0.06em] tabular-nums text-[clamp(2.8rem,min(13.5vh,8.4vw),7rem)] transition-colors duration-300 ${
+              isActive ? theme.numeralActive : theme.numeral
+            }`}
+          >
+            {id}
+          </motion.span>
+        </motion.div>
       </div>
 
-      {/* ── Display Zone: Monumental Swiss Typography ────────────────────── */}
-      <div className="relative flex flex-col justify-end flex-1 min-h-0 z-10 py-0.5 sm:py-[0.4vh]">
-        {/* Tile 01: 2-line split with identifying micro labels */}
-        {layout === "split" && (
-          <div className="relative flex flex-col justify-end w-full">
-            <span
-              className={`hidden sm:inline-block self-center font-mono font-bold uppercase tracking-[0.14em] text-[clamp(0.55rem,1.2vh,0.78rem)] mb-[0.4vh] -ml-[4%] ${theme.micro}`}
-            >
-              {microLabels.above}
-            </span>
-
-            <p
-              aria-label={displayLines.join("").replace("-", "")}
-              className={`font-black leading-[0.84] tracking-[-0.065em] text-[clamp(1.75rem,min(10.8vh,6.9vw),5.9rem)] transition-transform duration-500 ease-out group-hover:translate-x-1 ${theme.display}`}
-            >
-              <span className="inline sm:block">
-                {displayLines[0].replace(/-$/, "")}
-                <span className="hidden sm:inline">-</span>
-              </span>
-              <span className="inline sm:flex sm:items-start">
-                <span
-                  className={`hidden sm:inline-block font-mono font-bold uppercase tracking-[0.12em] text-[clamp(0.55rem,1.15vh,0.75rem)] leading-none mr-[1.2vw] mt-[0.28em] flex-shrink-0 ${theme.micro}`}
-                >
-                  {microLabels.left}
-                </span>
-                <span className="inline sm:block">{displayLines[1]}</span>
-              </span>
-            </p>
-          </div>
-        )}
-
-        {/* Tile 02: Single monumental word with identifying label above */}
-        {isSingleTopLabel && (
-          <div className="relative flex flex-col justify-end w-full">
-            <span
-              className={`hidden sm:inline-block self-start sm:ml-[22%] font-mono font-bold uppercase tracking-[0.14em] text-[clamp(0.55rem,1.2vh,0.78rem)] mb-[0.4vh] ${theme.micro}`}
-            >
-              {microLabels.above}
-            </span>
-            <p
-              className={`font-black leading-[0.8] tracking-[-0.065em] text-[clamp(2rem,min(14.5vh,9.2vw),8.4rem)] transition-transform duration-500 ease-out group-hover:translate-x-1 ${theme.display}`}
-            >
-              {displayLines[0]}
-            </p>
-          </div>
-        )}
-
-        {/* Tile 03: 2-line split with side micro-labels + rotated vertical label */}
-        {isSplitVertical && (
-          <div className="relative flex flex-col justify-end w-full">
-            <div className="hidden sm:flex items-center justify-between w-full mb-[0.5vh]">
-              <span
-                className={`font-mono font-bold uppercase tracking-[0.14em] text-[clamp(0.55rem,1.2vh,0.78rem)] ${theme.micro}`}
-              >
-                {microLabels.aboveLeft}
-              </span>
-              <span
-                className={`font-mono font-bold uppercase tracking-[0.14em] text-[clamp(0.55rem,1.2vh,0.78rem)] ${theme.micro}`}
-              >
-                {microLabels.aboveRight}
-              </span>
-            </div>
-
-            <p
-              aria-label={displayLines.join("").replace("-", "")}
-              className={`font-black leading-[0.84] tracking-[-0.065em] text-[clamp(1.75rem,min(11.4vh,7.3vw),6.4rem)] transition-transform duration-500 ease-out group-hover:translate-x-1 ${theme.display}`}
-            >
-              <span className="inline sm:block">
-                {displayLines[0].replace(/-$/, "")}
-                <span className="hidden sm:inline">-</span>
-              </span>
-              <span className="inline sm:flex sm:items-end sm:gap-[0.7vw] sm:pl-[8%]">
-                <span
-                  className={`hidden sm:inline-block font-mono font-bold uppercase tracking-[0.12em] text-[clamp(0.5rem,1.08vh,0.7rem)] leading-none mb-[0.15em] rotate-180 ${theme.micro}`}
-                  style={{ writingMode: "vertical-rl" }}
-                >
-                  {microLabels.vertical}
-                </span>
-                <span className="inline sm:block">{displayLines[1]}</span>
-              </span>
-            </p>
-          </div>
-        )}
-
-        {/* Tile 04: Single monumental word with identifying label beneath */}
-        {isSingleBottomLabel && (
-          <div className="relative flex flex-col justify-end w-full">
-            <p
-              className={`font-black leading-[0.82] tracking-[-0.065em] text-[clamp(2rem,min(15vh,9.6vw),8.8rem)] transition-transform duration-500 ease-out group-hover:translate-x-1 ${theme.display}`}
-            >
-              {displayLines[0]}
-            </p>
-            <span
-              className={`hidden sm:inline-block self-center font-mono font-bold uppercase tracking-[0.14em] text-[clamp(0.55rem,1.2vh,0.78rem)] mt-[0.4vh] ${theme.micro}`}
-            >
-              {microLabels.below}
-            </span>
-          </div>
-        )}
-      </div>
-
-      {/* ── Footer Micro-Anchor Bar ──────────────────────────────────────── */}
-      <footer
-        className={`relative flex items-center justify-between pt-1 sm:pt-[0.7vh] border-t ${theme.rule} z-10 font-mono text-[clamp(0.52rem,1.15vh,0.74rem)] leading-none ${theme.footer}`}
+      {/* ── Display Zone: Monumental Swiss Typography (Masked Baseline) ─── */}
+      <motion.div
+        initial={false}
+        animate={{ x: isActive ? 10 : 0 }}
+        transition={{ duration: 0.4, ease: SWISS_EASE }}
+        className="relative flex items-end flex-1 min-h-0 z-10"
       >
-        <span className="font-bold uppercase tracking-[0.1em]">{footer.left}</span>
-        <span className="text-[clamp(0.46rem,0.92vh,0.6rem)] opacity-60 tracking-widest">
-          {footer.center}
-        </span>
-        <span className="font-bold uppercase tracking-[0.08em]">{footer.right}</span>
-      </footer>
+        {isSplit ? (
+          <p
+            aria-label={displayLines.join("").replace("-", "")}
+            className={`font-black leading-[0.86] tracking-[-0.065em] text-[clamp(2rem,min(13.2vh,8.2vw),7.4rem)] transition-colors duration-300 ${
+              isActive ? theme.displayActive : theme.display
+            }`}
+          >
+            <span className="inline sm:block sm:overflow-hidden sm:pb-[0.04em]">
+              <motion.span
+                initial={false}
+                animate={isVisible ? { y: "0%" } : { y: "110%" }}
+                transition={{
+                  duration: 0.55,
+                  delay: isVisible ? baseDelay + 0.18 : 0,
+                  ease: TEXT_EASE,
+                }}
+                className="inline-block"
+              >
+                {displayLines[0].replace(/-$/, "")}
+                <span className="hidden sm:inline">-</span>
+              </motion.span>
+            </span>
+            <span className="inline sm:block sm:overflow-hidden sm:pl-[8%] sm:pb-[0.16em]">
+              <motion.span
+                initial={false}
+                animate={isVisible ? { y: "0%" } : { y: "110%" }}
+                transition={{
+                  duration: 0.58,
+                  delay: isVisible ? baseDelay + 0.26 : 0,
+                  ease: TEXT_EASE,
+                }}
+                className="inline-block"
+              >
+                {displayLines[1]}
+              </motion.span>
+            </span>
+          </p>
+        ) : (
+          <div className="overflow-hidden pb-[0.16em]">
+            <motion.p
+              initial={false}
+              animate={isVisible ? { y: "0%" } : { y: "110%" }}
+              transition={{
+                duration: 0.58,
+                delay: isVisible ? baseDelay + 0.2 : 0,
+                ease: TEXT_EASE,
+              }}
+              className={`font-black leading-[0.84] tracking-[-0.065em] text-[clamp(2.4rem,min(18.5vh,11.6vw),10.8rem)] transition-colors duration-300 ${
+                isActive ? theme.displayActive : theme.display
+              }`}
+            >
+              {displayLines[0]}
+            </motion.p>
+          </div>
+        )}
+      </motion.div>
     </motion.article>
   );
 }
