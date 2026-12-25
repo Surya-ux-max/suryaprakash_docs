@@ -1,126 +1,135 @@
-import { useEffect, useRef, useState } from "react";
-import { motion, AnimatePresence, useReducedMotion } from "motion/react";
+import { useState } from "react";
+import { motion, AnimatePresence, useTransform } from "motion/react";
 import { GraduationCap, Building2 } from "lucide-react";
 import { SketchLayer } from "../SketchLayer";
 import { SKETCHES_BACK } from "../sketchData";
+import StoryChapter from "../scroll/StoryChapter";
 import { EDUCATION_DATA } from "./educationData";
 
-const SEAM_EASE = [0.76, 0, 0.24, 1];
 const FADE_EASE = [0.22, 1, 0.36, 1];
+const BIO_BOTTOM_SEAM = { left: "#111111", right: "#f5be0b" };
 
-/**
- * EducationSection
- * Seamless continuation from the Bio Swiss 2×2 grid:
- * - On desktop/tablet (sm+), a 2-column curtain (#111111 | #f5be0b) matching
- *   Bio's exact bottom row lifts upward via scaleY to reveal Education cleanly.
- * - On mobile (<sm), a solid #f5be0b curtain matching Bio's Tile 04 lifts away.
- * - Zero text displacement or layout shift: only GPU scaleY/scaleX and opacity.
- * - Respects prefers-reduced-motion.
- */
-export default function EducationSection() {
-  const sectionRef = useRef(null);
-  const [isVisible, setIsVisible] = useState(false);
+function EducationInner({ progress }) {
   const [activeEducationIndex, setActiveEducationIndex] = useState(0);
-  const prefersReducedMotion = useReducedMotion();
-
-  useEffect(() => {
-    const el = sectionRef.current;
-    if (!el) return;
-
-    const scrollRoot = el.closest("main") || null;
-
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        setIsVisible(entry.isIntersecting);
-      },
-      { root: scrollRoot, threshold: 0.2 }
-    );
-
-    observer.observe(el);
-    return () => observer.disconnect();
-  }, []);
-
   const activeEdu = EDUCATION_DATA[activeEducationIndex];
-  const shown = isVisible || prefersReducedMotion;
+
+  // Multi-layer scroll parallax (safely static when progress is null for reduced motion)
+  if (progress) {
+    return (
+      <EducationParallaxView
+        progress={progress}
+        activeEducationIndex={activeEducationIndex}
+        setActiveEducationIndex={setActiveEducationIndex}
+        activeEdu={activeEdu}
+      />
+    );
+  }
 
   return (
-    <section
-      ref={sectionRef}
-      id="education"
-      aria-label="Education"
-      className="h-screen supports-[height:100dvh]:h-[100dvh] w-full snap-start relative flex flex-col justify-center overflow-hidden bg-yellow-400 px-[6vw]"
-    >
-      {/* ── Bio → Education Seam Curtain (Matches Bio's exact bottom row) ── */}
-      {!prefersReducedMotion && (
-        <div
-          aria-hidden="true"
-          className="absolute inset-0 z-30 pointer-events-none grid grid-cols-1 sm:grid-cols-2"
-        >
-          {/* Left panel matches Bio Tile 03 (#111111) on sm+, hidden on mobile */}
-          <motion.div
-            initial={false}
-            animate={{ scaleY: shown ? 0 : 1 }}
-            transition={{ duration: 0.52, ease: SEAM_EASE }}
-            className="hidden sm:block origin-top bg-[#111111] border-r border-black"
-          />
-          {/* Right panel (full width on mobile) matches Bio Tile 04 (#f5be0b) */}
-          <motion.div
-            initial={false}
-            animate={{ scaleY: shown ? 0 : 1 }}
-            transition={{ duration: 0.52, delay: 0.06, ease: SEAM_EASE }}
-            className="origin-top bg-[#f5be0b]"
-          />
-        </div>
-      )}
+    <EducationStaticView
+      activeEducationIndex={activeEducationIndex}
+      setActiveEducationIndex={setActiveEducationIndex}
+      activeEdu={activeEdu}
+    />
+  );
+}
 
-      {/* Subtle top hairline seam rule drawing across when revealed */}
-      <motion.div
-        aria-hidden="true"
-        initial={false}
-        animate={{ scaleX: shown ? 1 : 0 }}
-        transition={{ duration: prefersReducedMotion ? 0 : 0.6, delay: 0.15, ease: SEAM_EASE }}
-        className="absolute top-0 left-0 right-0 h-[2px] bg-black origin-left z-20 pointer-events-none"
-      />
+function EducationParallaxView({
+  progress,
+  activeEducationIndex,
+  setActiveEducationIndex,
+  activeEdu,
+}) {
+  const watermarkY = useTransform(progress, [0, 0.5, 1], ["16%", "0%", "-14%"]);
+  const watermarkX = useTransform(progress, [0, 0.5, 1], ["6%", "0%", "-4%"]);
+  const contentY = useTransform(progress, [0, 0.48, 0.52, 1], [28, 0, 0, -24]);
 
-      {/* Background Sketch Overlay */}
+  return (
+    <>
       <SketchLayer paths={SKETCHES_BACK} strokeColor="black" opacityMultiplier={0.3} />
 
-      {/* Background Watermark */}
-      <div className="absolute right-[-2vw] bottom-0 pointer-events-none opacity-[0.05] leading-none select-none">
+      <motion.div
+        aria-hidden="true"
+        style={{ y: watermarkY, x: watermarkX }}
+        className="absolute right-[-2vw] bottom-0 pointer-events-none opacity-[0.05] leading-none select-none will-change-transform"
+      >
+        <h1 className="text-[min(90vh,55vw)] font-black tracking-[-0.1em] text-black">
+          EDU
+        </h1>
+      </motion.div>
+
+      <motion.div
+        style={{ y: contentY }}
+        className="relative z-10 w-full flex flex-col justify-center will-change-transform"
+      >
+        <EducationMarkup
+          activeEducationIndex={activeEducationIndex}
+          setActiveEducationIndex={setActiveEducationIndex}
+          activeEdu={activeEdu}
+        />
+      </motion.div>
+    </>
+  );
+}
+
+function EducationStaticView({
+  activeEducationIndex,
+  setActiveEducationIndex,
+  activeEdu,
+}) {
+  return (
+    <>
+      <SketchLayer paths={SKETCHES_BACK} strokeColor="black" opacityMultiplier={0.3} />
+      <div
+        aria-hidden="true"
+        className="absolute right-[-2vw] bottom-0 pointer-events-none opacity-[0.05] leading-none select-none"
+      >
         <h1 className="text-[min(90vh,55vw)] font-black tracking-[-0.1em] text-black">
           EDU
         </h1>
       </div>
+      <div className="relative z-10 w-full flex flex-col justify-center">
+        <EducationMarkup
+          activeEducationIndex={activeEducationIndex}
+          setActiveEducationIndex={setActiveEducationIndex}
+          activeEdu={activeEdu}
+        />
+      </div>
+    </>
+  );
+}
 
+function EducationMarkup({
+  activeEducationIndex,
+  setActiveEducationIndex,
+  activeEdu,
+}) {
+  return (
+    <>
       {/* Section Header */}
-      <motion.div
-        initial={false}
-        animate={{ opacity: shown ? 1 : 0 }}
-        transition={{ duration: prefersReducedMotion ? 0 : 0.45, delay: shown ? 0.22 : 0, ease: FADE_EASE }}
-        className="flex justify-between items-end leading-[0.8] mb-[4vh] z-10 select-none"
-      >
-        <div className="flex items-end">
-          <h1 className="text-[min(20vh,12vw)] font-black tracking-[-0.08em] text-black">
-            E
-          </h1>
-          <span className="text-[min(6vh,4vw)] font-bold ml-[1vw] mb-[1.5vh] text-black">
-            ducation
+      <div className="flex justify-between items-end leading-[0.8] mb-[4vh] select-none">
+        <div className="flex flex-col gap-2">
+          <span className="font-mono text-[10px] sm:text-xs font-bold uppercase tracking-[0.25em] text-black/60">
+            Chapter 02 — Journey
           </span>
+          <div className="flex items-end">
+            <h1 className="text-[min(20vh,12vw)] font-black tracking-[-0.08em] text-black">
+              E
+            </h1>
+            <span className="text-[min(6vh,4vw)] font-bold ml-[1vw] mb-[1.5vh] text-black">
+              ducation
+            </span>
+          </div>
         </div>
 
         {/* Quick Stats Pill */}
         <div className="hidden sm:flex items-center gap-3 border-2 border-black px-4 py-2 rounded-full font-mono text-xs font-bold uppercase tracking-widest bg-yellow-400 text-black shadow-[3px_3px_0px_#000]">
           <GraduationCap size={16} /> 2021 — 2028 Academic Journey
         </div>
-      </motion.div>
+      </div>
 
       {/* Interactive Layout Grid */}
-      <motion.div
-        initial={false}
-        animate={{ opacity: shown ? 1 : 0 }}
-        transition={{ duration: prefersReducedMotion ? 0 : 0.48, delay: shown ? 0.3 : 0, ease: FADE_EASE }}
-        className="w-full h-[60vh] flex flex-col lg:flex-row items-center justify-between gap-8 z-10"
-      >
+      <div className="w-full h-[60vh] flex flex-col lg:flex-row items-center justify-between gap-8">
         {/* Left Column: Interactive Timeline Switcher */}
         <div className="flex flex-col gap-4 w-full lg:w-[35%]">
           {EDUCATION_DATA.map((edu, idx) => {
@@ -242,7 +251,25 @@ export default function EducationSection() {
             </motion.div>
           </AnimatePresence>
         </div>
-      </motion.div>
-    </section>
+      </div>
+    </>
+  );
+}
+
+/**
+ * EducationSection
+ * Chapter 02 — Seamlessly continues Bio's bottom row (#111111 | #f5be0b) and
+ * recedes into cinema depth as Skills rises over it.
+ */
+export default function EducationSection() {
+  return (
+    <StoryChapter
+      id="education"
+      ariaLabel="Education"
+      seamColors={BIO_BOTTOM_SEAM}
+      className="flex flex-col justify-center px-[6vw]"
+    >
+      {({ progress }) => <EducationInner progress={progress} />}
+    </StoryChapter>
   );
 }

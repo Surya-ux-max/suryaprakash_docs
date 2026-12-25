@@ -1,21 +1,15 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { motion, AnimatePresence } from "motion/react";
 import { 
-  Brain, 
   Bot, 
-  BarChart3, 
-  Globe, 
-  Zap, 
-  Wrench, 
-  Cloud, 
-  Rocket, 
-  Layers,
   CheckCircle2,
   Copy
 } from "lucide-react";
 import pic from "./images/pic.webp";
+import { StoryScrollContext } from "./scroll/StoryScrollContext";
 import BioSection from "./bio/BioSection";
 import EducationSection from "./education/EducationSection";
+import SkillsSection from "./skills/SkillsSection";
 import bill4food from "./projects/Bill4Food.webp";
 import bill4food1 from "./projects/Bill4Food1.webp";
 import survexVideo from "./projects/video.mp4";
@@ -38,108 +32,8 @@ const ROLES = [
   "RAG SPECIALIST",
 ];
 
-const SKILL_GROUPS = [
-  {
-    category: "AI & RAG",
-    items: [
-      { icon: <Brain size={48} />, title: "RAG Systems", desc: "Retrieval-Augmented Generation for context-aware AI." },
-      { icon: <Bot size={48} />, title: "AI Agents", desc: "Autonomous multi-agent system development." },
-      { icon: <BarChart3 size={48} />, title: "LLM Ops", desc: "Managing and scaling Large Language Models." }
-    ]
-  },
-  {
-    category: "Development",
-    items: [
-      { icon: <Globe size={48} />, title: "Web Dev", desc: "Modern, high-performance responsive applications." },
-      { icon: <Zap size={48} />, title: "Full-Stack", desc: "End-to-end solution building from DB to UI." },
-      { icon: <Wrench size={48} />, title: "API Design", desc: "Robust and scalable backend architecture." }
-    ]
-  },
-  {
-    category: "Cloud & Ops",
-    items: [
-      { icon: <Cloud size={48} />, title: "AWS Cloud", desc: "Leveraging Amazon Web Services for scalable infra." },
-      { icon: <Rocket size={48} />, title: "Automation", desc: "Intelligent workflow and pipeline design." },
-      { icon: <Layers size={48} />, title: "DevOps", desc: "Containerization and CI/CD best practices." }
-    ]
-  }
-];
-
-function SkillCard({ item, index }) {
-  const [tilt, setTilt] = useState({ rotateX: 0, rotateY: 0 });
-
-  const handleMouseMove = (e) => {
-    const card = e.currentTarget;
-    const box = card.getBoundingClientRect();
-    const x = e.clientX - box.left - box.width / 2;
-    const y = e.clientY - box.top - box.height / 2;
-    const rotX = -(y / (box.height / 2)) * 12;
-    const rotY = (x / (box.width / 2)) * 12;
-    setTilt({ rotateX: rotX, rotateY: rotY });
-  };
-
-  const handleMouseLeave = () => {
-    setTilt({ rotateX: 0, rotateY: 0 });
-  };
-
-  return (
-    <motion.div
-      onMouseMove={handleMouseMove}
-      onMouseLeave={handleMouseLeave}
-      style={{
-        transformStyle: "preserve-3d",
-        perspective: "800px",
-        rotateX: tilt.rotateX,
-        rotateY: tilt.rotateY,
-      }}
-      whileHover={{ y: -6 }}
-      className="bg-black text-yellow-400 p-6 rounded-3xl border-[3px] border-black hover:border-yellow-400 shadow-[8px_8px_0px_#000] flex flex-col justify-between h-[34vh] relative overflow-hidden group select-none transition-colors duration-300"
-    >
-      {/* Laser scan line overlay */}
-      <div className="absolute top-0 left-0 w-full h-[2px] bg-yellow-400/30 group-hover:animate-[scan_1.5s_ease-in-out_infinite] z-0" />
-      
-      <div className="flex flex-col gap-3 z-10" style={{ transform: "translateZ(20px)" }}>
-        <div className="flex justify-between items-start">
-          <div className="text-yellow-400 w-12 h-12 flex items-center justify-center border-2 border-yellow-400/20 rounded-2xl bg-yellow-400/5 group-hover:scale-105 transition-transform duration-300">
-            {item.icon}
-          </div>
-          <span className="font-mono text-[9px] text-yellow-400/40 border border-yellow-400/20 px-2 py-0.5 rounded-md uppercase tracking-wider">
-            SKL-0{index + 1}
-          </span>
-        </div>
-        
-        <h4 className="text-lg font-black uppercase tracking-tight leading-tight mt-1">
-          {item.title}
-        </h4>
-        <p className="text-[11px] font-semibold leading-relaxed opacity-75">
-          {item.desc}
-        </p>
-      </div>
-
-      {/* Segmented LED matrix loading bar */}
-      <div className="flex flex-col gap-1 mt-auto z-10" style={{ transform: "translateZ(10px)" }}>
-        <div className="flex gap-1.5 mt-1 w-full">
-          {Array.from({ length: 8 }).map((_, idx) => (
-            <motion.div
-              key={idx}
-              initial={{ backgroundColor: "rgba(250,204,21,0.06)" }}
-              animate={{ backgroundColor: "#facc15" }}
-              transition={{
-                type: "spring",
-                stiffness: 300,
-                damping: 20,
-                delay: 0.1 + idx * 0.04
-              }}
-              className="h-2 flex-1 rounded-[1px]"
-            />
-          ))}
-        </div>
-      </div>
-    </motion.div>
-  );
-}
-
 function App() {
+  const mainRef = useRef(null);
   const [currentIndex, setCurrentIndex] = useState(0);
   const [showIntro] = useState(() => {
     try {
@@ -155,7 +49,6 @@ function App() {
       return false;
     }
   });
-  const [activeSkillCategory, setActiveSkillCategory] = useState(0);
   const [copiedToast, setCopiedToast] = useState(false);
 
   const handleCopyEmail = (email) => {
@@ -175,7 +68,11 @@ function App() {
     <>
       {showIntro && <HelloIntro />}
       <ResumeDrawer />
-      <main className="h-screen w-full overflow-y-auto overflow-x-hidden snap-y snap-mandatory bg-yellow-400 select-none scroll-smooth text-black">
+      <StoryScrollContext.Provider value={mainRef}>
+      <main
+        ref={mainRef}
+        className="relative h-screen w-full overflow-y-auto overflow-x-hidden snap-y snap-mandatory bg-yellow-400 select-none scroll-smooth text-black"
+      >
         {/* Hero Section */}
       <section className="h-screen w-full snap-start relative flex items-center overflow-hidden">
         {/* Background & foreground sketch line art overlay */}
@@ -245,76 +142,7 @@ function App() {
 
       <EducationSection />
 
-        {/* Skills Section */}
-        <section className="h-screen w-full snap-start relative flex flex-col justify-center overflow-hidden bg-yellow-400 px-[6vw]">
-          
-          {/* Background Watermark */}
-          <div className="absolute right-0 bottom-0 h-full flex items-end pointer-events-none opacity-5 z-0">
-            <h1 className="text-[min(90vh,40vw)] font-black leading-none tracking-[-0.1em] select-none text-black">
-              SKILLS
-            </h1>
-          </div>
-
-          {/* Section Title */}
-          <div className="flex items-end leading-[0.8] mb-[6vh] z-10 select-none">
-            <h1 className="text-[min(20vh,12vw)] font-black tracking-[-0.08em] text-black">
-              S
-            </h1>
-            <span className="text-[min(6vh,4vw)] font-bold ml-[1vw] mb-[1.5vh] text-black">
-              kills
-            </span>
-          </div>
-
-          {/* Console Grid */}
-          <div className="w-full h-[60vh] flex flex-col lg:flex-row items-center justify-between gap-8 z-10">
-            
-            {/* Left Column: Category Selector Buttons */}
-            <div className="flex flex-col gap-4 lg:gap-6 w-full lg:w-[35%]">
-              {SKILL_GROUPS.map((group, idx) => {
-                const isActive = activeSkillCategory === idx;
-                return (
-                  <button
-                    key={idx}
-                    onClick={() => setActiveSkillCategory(idx)}
-                    className={`group relative w-full border-4 border-black p-5 rounded-2xl text-left font-black transition-all duration-300 ${
-                      isActive 
-                        ? "bg-black text-yellow-400 translate-y-[-4px] shadow-[8px_8px_0px_#000]"
-                        : "bg-transparent text-black hover:bg-black/5 hover:translate-y-[-2px]"
-                    }`}
-                  >
-                    <div className="flex justify-between items-center">
-                      <div className="flex flex-col">
-                        <span className="font-mono text-xs opacity-50 mb-1">CATEGORY 0{idx + 1}</span>
-                        <span className="text-xl sm:text-2xl uppercase tracking-tight">{group.category}</span>
-                      </div>
-                      <span className={`text-xl font-mono transition-transform duration-300 ${isActive ? "translate-x-2" : "group-hover:translate-x-1"}`}>
-                        →
-                      </span>
-                    </div>
-                  </button>
-                );
-              })}
-            </div>
-
-            {/* Right Column: Dynamic Skills Cards Grid */}
-            <div className="w-full lg:w-[60%] h-full flex items-center">
-              <AnimatePresence mode="wait">
-                <motion.div
-                  key={activeSkillCategory}
-                  initial={{ opacity: 0, x: 20 }}
-                  animate={{ opacity: 1, x: 0 }}
-                  exit={{ opacity: 0, x: -20 }}
-                  transition={{ duration: 0.3 }}
-                  className="grid grid-cols-1 sm:grid-cols-3 gap-6 w-full"
-                >
-                  {SKILL_GROUPS[activeSkillCategory].items.map((item, i) => (
-                    <SkillCard key={i} item={item} index={i} />
-                  ))}
-                </motion.div>
-              </AnimatePresence>
-            </div>
-          </div>
-        </section>
+      <SkillsSection />
 
         {/* Intern Section */}
         <InternSection />
@@ -647,6 +475,7 @@ function App() {
           </div>
         </section>
       </main>
+      </StoryScrollContext.Provider>
     </>
   );
 }
