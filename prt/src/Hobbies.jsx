@@ -1,7 +1,7 @@
-import { useState } from "react";
-import { motion, AnimatePresence, useTransform } from "motion/react";
+import { useRef, useState } from "react";
+import { motion, AnimatePresence, useScroll, useSpring, useTransform, useReducedMotion } from "motion/react";
 import { Car, Bike, Mountain, UtensilsCrossed, Gamepad2, Globe2 } from "lucide-react";
-import StoryChapter from "./scroll/StoryChapter";
+import { useStoryScrollContainer } from "./scroll/StoryScrollContext";
 
 const HOBBIES_DATA = [
   {
@@ -48,9 +48,39 @@ const HOBBIES_DATA = [
   },
 ];
 
-function HobbiesInner({ progress }) {
+/**
+ * Hobbies
+ * Transition Mechanism: 3D Perspective Page-Flip Hinge.
+ * The entire yellow plane swings forward on a top horizontal hinge
+ * (rotateX: 18deg → 0deg → -14deg) like flipping a heavy glossy print page flat,
+ * with the detail panel swinging gently on rotateY and staggered tile depth.
+ */
+export default function Hobbies() {
+  const sectionRef = useRef(null);
+  const containerRef = useStoryScrollContainer();
+  const prefersReducedMotion = useReducedMotion();
   const [activeIndex, setActiveIndex] = useState(0);
   const [tilts, setTilts] = useState({});
+
+  const { scrollYProgress } = useScroll({
+    container: containerRef ?? undefined,
+    target: sectionRef,
+    offset: ["start end", "end start"],
+  });
+
+  const progress = useSpring(scrollYProgress, {
+    stiffness: 200,
+    damping: 30,
+    mass: 0.25,
+  });
+
+  // 3D hinged book/magazine page flip — perfectly flat (0deg) when snapped
+  const planeRotateX = useTransform(progress, [0.05, 0.48, 0.54, 0.95], [16, 0, 0, -12]);
+  const planeOpacity = useTransform(progress, [0.05, 0.3, 0.72, 0.98], [0.35, 1, 1, 0.35]);
+  const panelRotateY = useTransform(progress, [0.08, 0.48, 0.54, 0.92], [-14, 0, 0, 10]);
+  const watermarkX = useTransform(progress, [0, 0.5, 1], ["-14%", "0%", "14%"]);
+  const row1Y = useTransform(progress, [0.08, 0.48, 0.54, 0.92], [32, 0, 0, -24]);
+  const row2Y = useTransform(progress, [0.12, 0.5, 0.56, 0.94], [58, 0, 0, -40]);
 
   const handleMouseMove = (e, index) => {
     const box = e.currentTarget.getBoundingClientRect();
@@ -69,7 +99,7 @@ function HobbiesInner({ progress }) {
     setTilts((prev) => ({ ...prev, [index]: { rotateX: 0, rotateY: 0 } }));
   };
 
-  const shared = {
+  const gridProps = {
     activeIndex,
     setActiveIndex,
     tilts,
@@ -77,94 +107,97 @@ function HobbiesInner({ progress }) {
     handleMouseLeave,
   };
 
-  if (progress) {
-    return <HobbiesParallaxView progress={progress} {...shared} />;
-  }
-  return <HobbiesStaticView {...shared} />;
-}
-
-function HobbiesParallaxView({
-  progress,
-  activeIndex,
-  setActiveIndex,
-  tilts,
-  handleMouseMove,
-  handleMouseLeave,
-}) {
-  // Top-left swing: LIVE drifts horizontally, panel rises, grid settles forward
-  const watermarkX = useTransform(progress, [0, 0.5, 1], ["-12%", "0%", "12%"]);
-  const panelY = useTransform(progress, [0, 0.48, 0.52, 1], [36, 0, 0, -24]);
-  const gridScale = useTransform(progress, [0, 0.48, 0.52, 1], [0.88, 1, 1, 0.92]);
-
-  return (
-    <>
-      <HobbiesHeader />
-
-      <div className="flex flex-col lg:flex-row items-center justify-between w-full h-[65vh] mt-[8vh] gap-8 lg:gap-[4vw] z-10">
-        <motion.div
-          style={{ y: panelY }}
-          className="w-full lg:w-[42%] h-[26vh] lg:h-[50vh] flex flex-col justify-center will-change-transform"
-        >
-          <HobbyDetailPanel activeIndex={activeIndex} />
-        </motion.div>
-
-        <motion.div
-          style={{ scale: gridScale }}
-          className="w-full lg:w-[55%] will-change-transform"
-        >
-          <HobbiesGrid
-            activeIndex={activeIndex}
-            setActiveIndex={setActiveIndex}
-            tilts={tilts}
-            handleMouseMove={handleMouseMove}
-            handleMouseLeave={handleMouseLeave}
-          />
-        </motion.div>
-      </div>
-
-      <motion.div
-        aria-hidden="true"
-        style={{ x: watermarkX }}
-        className="absolute left-0 bottom-0 pointer-events-none opacity-5 will-change-transform"
+  if (prefersReducedMotion) {
+    return (
+      <section
+        ref={sectionRef}
+        id="hobbies"
+        aria-label="Hobbies"
+        className="h-screen supports-[height:100dvh]:h-[100dvh] w-full snap-start relative flex flex-col justify-center overflow-hidden bg-yellow-400 px-[6vw] select-none"
       >
-        <h1 className="text-[min(80vh,40vw)] font-black leading-none tracking-[-0.1em] select-none">
-          LIVE
-        </h1>
-      </motion.div>
-    </>
-  );
-}
+        <HobbiesHeader />
+        <div className="flex flex-col lg:flex-row items-center justify-between w-full h-[65vh] mt-[8vh] gap-8 lg:gap-[4vw] z-10">
+          <div className="w-full lg:w-[42%] h-[26vh] lg:h-[50vh] flex flex-col justify-center">
+            <HobbyDetailPanel activeIndex={activeIndex} />
+          </div>
+          <div className="w-full lg:w-[55%]">
+            <HobbiesGrid {...gridProps} />
+          </div>
+        </div>
+        <div className="absolute left-0 bottom-0 pointer-events-none opacity-5">
+          <h1 className="text-[min(80vh,40vw)] font-black leading-none tracking-[-0.1em] select-none">
+            LIVE
+          </h1>
+        </div>
+      </section>
+    );
+  }
 
-function HobbiesStaticView({
-  activeIndex,
-  setActiveIndex,
-  tilts,
-  handleMouseMove,
-  handleMouseLeave,
-}) {
   return (
-    <>
-      <HobbiesHeader />
-      <div className="flex flex-col lg:flex-row items-center justify-between w-full h-[65vh] mt-[8vh] gap-8 lg:gap-[4vw] z-10">
-        <div className="w-full lg:w-[42%] h-[26vh] lg:h-[50vh] flex flex-col justify-center">
-          <HobbyDetailPanel activeIndex={activeIndex} />
+    <section
+      ref={sectionRef}
+      id="hobbies"
+      aria-label="Hobbies"
+      style={{ perspective: "1500px" }}
+      className="h-screen supports-[height:100dvh]:h-[100dvh] w-full snap-start relative overflow-hidden bg-black select-none"
+    >
+      <motion.div
+        style={{
+          rotateX: planeRotateX,
+          opacity: planeOpacity,
+          transformOrigin: "50% 0%",
+          transformStyle: "preserve-3d",
+        }}
+        className="relative w-full h-full flex flex-col justify-center overflow-hidden bg-yellow-400 px-[6vw] will-change-transform"
+      >
+        <HobbiesHeader />
+
+        <div className="flex flex-col lg:flex-row items-center justify-between w-full h-[65vh] mt-[8vh] gap-8 lg:gap-[4vw] z-10">
+          <motion.div
+            style={{
+              rotateY: panelRotateY,
+              transformPerspective: 1000,
+              transformOrigin: "left center",
+            }}
+            className="w-full lg:w-[42%] h-[26vh] lg:h-[50vh] flex flex-col justify-center will-change-transform"
+          >
+            <HobbyDetailPanel activeIndex={activeIndex} />
+          </motion.div>
+
+          <div className="w-full lg:w-[55%]">
+            <div className="w-full grid grid-cols-2 sm:grid-cols-3 gap-3 lg:gap-4">
+              {HOBBIES_DATA.map((hobby, i) => (
+                <motion.div
+                  key={i}
+                  style={{ y: i < 3 ? row1Y : row2Y }}
+                  className="will-change-transform"
+                >
+                  <HobbyTile
+                    hobby={hobby}
+                    index={i}
+                    isActive={activeIndex === i}
+                    tilt={tilts[i] || { rotateX: 0, rotateY: 0 }}
+                    onMouseMove={(e) => handleMouseMove(e, i)}
+                    onMouseLeave={() => handleMouseLeave(i)}
+                    onClick={() => setActiveIndex(i)}
+                  />
+                </motion.div>
+              ))}
+            </div>
+          </div>
         </div>
-        <div className="w-full lg:w-[55%]">
-          <HobbiesGrid
-            activeIndex={activeIndex}
-            setActiveIndex={setActiveIndex}
-            tilts={tilts}
-            handleMouseMove={handleMouseMove}
-            handleMouseLeave={handleMouseLeave}
-          />
-        </div>
-      </div>
-      <div className="absolute left-0 bottom-0 pointer-events-none opacity-5">
-        <h1 className="text-[min(80vh,40vw)] font-black leading-none tracking-[-0.1em] select-none">
-          LIVE
-        </h1>
-      </div>
-    </>
+
+        <motion.div
+          aria-hidden="true"
+          style={{ x: watermarkX }}
+          className="absolute left-0 bottom-0 pointer-events-none opacity-5 will-change-transform"
+        >
+          <h1 className="text-[min(80vh,40vw)] font-black leading-none tracking-[-0.1em] select-none">
+            LIVE
+          </h1>
+        </motion.div>
+      </motion.div>
+    </section>
   );
 }
 
@@ -236,56 +269,52 @@ function HobbiesGrid({
 }) {
   return (
     <div className="w-full grid grid-cols-2 sm:grid-cols-3 gap-3 lg:gap-4">
-      {HOBBIES_DATA.map((hobby, i) => {
-        const isActive = activeIndex === i;
-        const tilt = tilts[i] || { rotateX: 0, rotateY: 0 };
-
-        return (
-          <motion.div
-            key={i}
-            onMouseMove={(e) => handleMouseMove(e, i)}
-            onMouseLeave={() => handleMouseLeave(i)}
-            onClick={() => setActiveIndex(i)}
-            style={{
-              transformStyle: "preserve-3d",
-              perspective: "800px",
-              rotateX: tilt.rotateX,
-              rotateY: tilt.rotateY,
-            }}
-            className={`aspect-square rounded-3xl flex flex-col items-center justify-center gap-3 lg:gap-4 cursor-pointer border-4 border-black transition-all duration-200 select-none relative ${
-              isActive
-                ? `${hobby.color} shadow-[8px_8px_0px_0px_#000] scale-[1.04]`
-                : "bg-transparent text-black/60 border-black/30 shadow-none hover:border-black hover:text-black hover:bg-black/5 hover:shadow-[4px_4px_0px_0px_#000]"
-            }`}
-          >
-            <div
-              style={{ transform: "translateZ(25px)" }}
-              className="transition-transform duration-200"
-            >
-              {hobby.icon}
-            </div>
-            <h3
-              style={{ transform: "translateZ(15px)" }}
-              className="text-xs sm:text-sm lg:text-lg font-black uppercase tracking-tight text-center px-2"
-            >
-              {hobby.title}
-            </h3>
-          </motion.div>
-        );
-      })}
+      {HOBBIES_DATA.map((hobby, i) => (
+        <HobbyTile
+          key={i}
+          hobby={hobby}
+          index={i}
+          isActive={activeIndex === i}
+          tilt={tilts[i] || { rotateX: 0, rotateY: 0 }}
+          onMouseMove={(e) => handleMouseMove(e, i)}
+          onMouseLeave={() => handleMouseLeave(i)}
+          onClick={() => setActiveIndex(i)}
+        />
+      ))}
     </div>
   );
 }
 
-export default function Hobbies() {
+function HobbyTile({ hobby, isActive, tilt, onMouseMove, onMouseLeave, onClick }) {
   return (
-    <StoryChapter
-      id="hobbies"
-      ariaLabel="Hobbies"
-      variant="zoom-top-left"
-      className="flex flex-col justify-center px-[6vw] select-none"
+    <motion.div
+      onMouseMove={onMouseMove}
+      onMouseLeave={onMouseLeave}
+      onClick={onClick}
+      style={{
+        transformStyle: "preserve-3d",
+        perspective: "800px",
+        rotateX: tilt.rotateX,
+        rotateY: tilt.rotateY,
+      }}
+      className={`aspect-square rounded-3xl flex flex-col items-center justify-center gap-3 lg:gap-4 cursor-pointer border-4 border-black transition-all duration-200 select-none relative ${
+        isActive
+          ? `${hobby.color} shadow-[8px_8px_0px_0px_#000] scale-[1.04]`
+          : "bg-transparent text-black/60 border-black/30 shadow-none hover:border-black hover:text-black hover:bg-black/5 hover:shadow-[4px_4px_0px_0px_#000]"
+      }`}
     >
-      {({ progress }) => <HobbiesInner progress={progress} />}
-    </StoryChapter>
+      <div
+        style={{ transform: "translateZ(25px)" }}
+        className="transition-transform duration-200"
+      >
+        {hobby.icon}
+      </div>
+      <h3
+        style={{ transform: "translateZ(15px)" }}
+        className="text-xs sm:text-sm lg:text-lg font-black uppercase tracking-tight text-center px-2"
+      >
+        {hobby.title}
+      </h3>
+    </motion.div>
   );
 }
