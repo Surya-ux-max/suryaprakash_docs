@@ -1,7 +1,7 @@
 /**
  * Bio Swiss Minimalist 2×2 Poster Grid Data
- * Stripped down to the essentials: numeral, heading, highlighted description,
- * and monumental display typography — zero extra tags, taglines, or footers.
+ * Clean, minimal content: index numeral, heading, highlighted description,
+ * and monumental display typography — paired with high-contrast Yellow ↔ Black themes.
  */
 export const BIO_TILES = [
   {
@@ -16,10 +16,10 @@ export const BIO_TILES = [
     ],
     displayLines: ["Surya-", "prakash"],
     layout: "split",
-    enterFrom: { x: -36, y: -24 },
     theme: {
       bg: "bg-yellow-400",
       wipeBg: "bg-black",
+      accentBar: "bg-yellow-400",
       numeral: "text-black",
       numeralActive: "text-yellow-400",
       heading: "text-black",
@@ -44,10 +44,10 @@ export const BIO_TILES = [
     ],
     displayLines: ["Agents"],
     layout: "single",
-    enterFrom: { x: 36, y: -24 },
     theme: {
       bg: "bg-black",
       wipeBg: "bg-yellow-400",
+      accentBar: "bg-black",
       numeral: "text-white",
       numeralActive: "text-black",
       heading: "text-white",
@@ -72,10 +72,10 @@ export const BIO_TILES = [
     ],
     displayLines: ["Solu-", "tions"],
     layout: "split",
-    enterFrom: { x: -36, y: 24 },
     theme: {
       bg: "bg-[#111111]",
       wipeBg: "bg-yellow-400",
+      accentBar: "bg-black",
       numeral: "text-yellow-400",
       numeralActive: "text-black",
       heading: "text-yellow-400",
@@ -102,10 +102,10 @@ export const BIO_TILES = [
     ],
     displayLines: ["Scale"],
     layout: "single",
-    enterFrom: { x: 36, y: 24 },
     theme: {
       bg: "bg-[#f5be0b]",
       wipeBg: "bg-black",
+      accentBar: "bg-yellow-400",
       numeral: "text-black",
       numeralActive: "text-yellow-400",
       heading: "text-black",
